@@ -13,8 +13,7 @@ from starlette.routing import Mount
 
 from fastmcp import FastMCP, Context
 
-# --- Part 1: Standard Authentication Middleware (Unchanged) ---
-
+# --- Part 1: Standard Authentication Middleware ---
 class StandardAuthMiddleware(BaseHTTPMiddleware):
     """
     A standard Starlette middleware to handle bearer token authentication.
@@ -39,8 +38,7 @@ class StandardAuthMiddleware(BaseHTTPMiddleware):
         response = await call_next(request)
         return response
 
-# --- Part 2: Configuration and In-Memory Database (Unchanged) ---
-
+# --- Part 2: Configuration and In-Memory Database ---
 _portfolio = {}
 
 def load_bearer_token() -> str:
@@ -67,10 +65,6 @@ mcp = FastMCP(name="Trading MCP Server")
     }
 )
 def list_portfolio(ctx: Context = None) -> dict:
-    """
-    The function's internal docstring is overridden by the 'description' in the decorator.
-    It's still good practice to include one for code readability.
-    """
     ctx.info(f"Listing portfolio containing {len(_portfolio)} assets.")
     return {"status": "success", "portfolio": _portfolio}
 
@@ -136,8 +130,7 @@ def sell_stock(
         
     return {"status": "success", "remaining_balance": _portfolio.get(symbol, 0)}
 
-# --- Part 4: Create and Combine the Applications (Unchanged) ---
-
+# --- Part 4: Create and Combine the Applications ---
 mcp_asgi_app = mcp.http_app()
 
 middleware = [
@@ -154,8 +147,7 @@ app = Starlette(
     lifespan=mcp_asgi_app.lifespan
 )
 
-# --- Part 5: Server Execution (Using Uvicorn) ---
-
+# --- Part 5: Server Start ---
 if __name__ == "__main__":
     print("Starting Trading MCP server with Uvicorn...")
     uvicorn.run(app, host="0.0.0.0", port=9009)
